@@ -8,6 +8,7 @@ import { ICONS, StoryStrip } from './dashboard.tsx';
 import { InfraSection } from './infra.tsx';
 import { ThemeToggle } from './theme.tsx';
 import { MODULE_PAGES } from './modules.ts';
+import { MODULES, titleOf } from './pages.ts';
 import { currentProfile, useProfile } from './profiles.ts';
 import { ProfilePicker } from './profiles.tsx';
 import { Calendar, Plan, Summary, Timeline, Views, VIEWS, type View } from './portfolio.tsx';
@@ -17,15 +18,6 @@ import './style.css';
 // A static host may answer /platform/modules/data from a folder of that name and add a slash to the address. The portal's addresses have none.
 if (SNAPSHOT && location.pathname.length > 1 && location.pathname.endsWith('/')) history.replaceState(null, '', location.pathname.replace(/\/+$/, '') + location.search + location.hash);
 
-const MODULES = [
-  ['executive', 'Executive Management', 'Funding decisions, ownership, and measured value.'],
-  ['data', 'Data Platform', 'Source records, quality checks, and lineage.'],
-  ['knowledge', 'Knowledge Platform', 'Permission-aware search with cited answers.'],
-  ['ai-infrastructure', 'AI Infrastructure', 'Model access, budgets, and provider failure handling.'],
-  ['agents', 'Agent Platform', 'Bounded agents, tool permissions, and human approval.'],
-  ['engineering', 'Engineering & DevOps', 'Release approval, API changes, and what going back takes.'],
-  ['governance', 'Administration & Governance', 'People, agents, policies, and access reviews.'],
-] as const;
 const EVENTS: Record<string, string> = {
   'run.queued': 'Run accepted and queued', 'run.started': 'Work started', 'run.resumed': 'Work resumed after an interruption', 'effect.committed': 'Result saved', 'call.started': 'Outside call started', 'call.asked': 'Asked whether the outside call happened', 'call.succeeded': 'Outside call finished', 'call.refused': 'Outside call refused', 'call.not_made': 'Outside call not made', 'call.unknown': 'Outcome of the outside call is unknown',
   'run.continued': 'Work went on after the approval', 'approval.requested': 'Approval asked for', 'approval.approved': 'Change approved', 'approval.rejected': 'Change rejected',
@@ -183,6 +175,8 @@ function App() {
   // On a wide screen the top of the page; on a narrow one the content, which sits below the menu there.
   const top = () => { const m = main.current; scrollTo(0, m && innerWidth <= 760 ? Math.max(0, m.offsetTop - (document.querySelector('header')?.clientHeight ?? 0)) : 0); };
   useLayoutEffect(() => { if (!toTop.current) return; top(); if (!entering) { const t = setTimeout(() => { toTop.current = false; }, 1500); return () => clearTimeout(t); } }, [path, session?.userId, entering]);
+  // The tab is named after the page, so that a bookmark, the history and a search result say which one it is.
+  useEffect(() => { document.title = titleOf(path, SNAPSHOT); }, [path]);
   if (error) return <main className="signin"><h1>Enterprise AI Platform</h1><Problem error={error} /></main>;
   if (path === '/platform/accept') return <Accept done={() => { history.replaceState(null, '', '/platform'); setPath('/platform'); setSession(null); }} />;
   if (session === undefined) return null;

@@ -87,11 +87,15 @@ and then runs `scripts/start.ts` against it.
 ```
 PLAYWRIGHT_DIR=/a/folder/that/has/node_modules/playwright-core npm run snapshot
 PLAYWRIGHT_DIR=… npm run snapshot -- http://127.0.0.1:4310 --out /some/folder
+SNAPSHOT_URL=https://copy.example PLAYWRIGHT_DIR=… npm run snapshot    # the address the copy will be served at
 ```
 
 It needs a platform that is **running on this computer without sign-in** (`npm start` or `npm run demo`), and a Chromium that Playwright can drive (`CHROMIUM` names it if it is
 not found). Playwright is not a dependency of this project. The address to record from is the first argument; without one it is `http://127.0.0.1:4320`, the demo. The result goes to
 `snapshot/`, which git ignores, or to the folder after `--out`. A folder is emptied only if this command made it. It takes several minutes.
+
+`SNAPSHOT_URL` is the address the copy will be served at, such as `https://copy.example`, with no path. With it every page names its own address (`<link rel="canonical">` and
+`og:url`), `robots.txt` names the sitemap, and `sitemap.xml` is written. Without it those three are left out, and the command says so when it ends. Nothing else reads the variable.
 
 What it does:
 
@@ -100,32 +104,50 @@ What it does:
    person, which is how the portal itself opens a page. **Everything else is refused at the relay, so the running platform is not changed.** It also presses every button on the module
    pages once, because some buttons only show another view, and that view asks for more.
 3. Writes the answers the pages received to JSON files, one per company and person: the sponsor, the first operator and the admin, the three the portal opens its pages as.
+   Writes the file of each page with its own title, description and text, and `robots.txt` and `sitemap.xml`. See "Found and quoted" below.
 4. Looks through the finished folder for what must not be there, and deletes it again if anything is found.
 5. Serves the folder from a plain file server with no platform behind it, and opens every page of every company again, pressing every button again.
 
-What is in the folder (under 2 MB, 28 files):
+What is in the folder (under 2 MB, 30 files):
 
 | | |
 |---|---|
-| `index.html`, `assets/` | The portal |
+| `index.html`, `assets/` | The portal. `index.html` is the start page, with its own title, description and text |
 | `snapshot/people.json`, `snapshot/<company>/<role>.json` | The recorded answers |
-| `platform/…/index.html` | A copy of `index.html` at each address the portal has, so that a page opens when its address is typed or reloaded |
+| `platform/…/index.html` | The same page at each address the portal has, so that a page opens when its address is typed or reloaded. Each has the title, description and text of its own page |
 | `404.html` | The same page again, for hosts that send it for an address they have no file for |
-| `snapshot.json` | When it was recorded, and what it is |
+| `robots.txt` | Allows every reader everything, and names the sitemap if `SNAPSHOT_URL` was set |
+| `sitemap.xml` | The start page and the seven module pages, by their full addresses. Only if `SNAPSHOT_URL` was set |
+| `snapshot.json` | When it was recorded, what it is, and the address it was made for if one was given |
 
 **What the copy does.** The seven module pages of each company, the profile picker, the page tabs and the light and dark button work as in the portal. The top bar says "Read-only
 copy". Whatever would change something answers, in the place the page shows its problems: *This public copy is read-only, so nothing was changed.* If a page does not show a refusal
 itself, the same words appear at the top of the page, so no button seems to have worked. A view that was not recorded, such as the page of a single run or the answer to a question
 typed into the Knowledge page, says: *This public copy does not hold that record.* A recorded answer never changes, so the copy never asks again.
 
+**Found and quoted.** The portal that `npm start` and `npm run demo` serve asks search engines to stay away (`noindex,nofollow` in [`apps/web/index.html`](../apps/web/index.html)), and its
+page is empty until a script fills it. The copy is public, so the command takes that line out of every page it writes and puts in:
+
+- a title and a description of its own. A module page is titled *Module name | Enterprise AI Platform*, and its description starts with the module's thesis. The names, the thesis and
+  the approach come from [`apps/web/src/pages.ts`](../apps/web/src/pages.ts), which the portal shows them from too, and the portal names its tab the same way;
+- Open Graph tags with the same title and description, a link to the author's site, and the page's own address if `SNAPSHOT_URL` was set. The address ends in a slash, because that is
+  the one a static host answers a folder at;
+- a `<noscript>` block with the heading of the page, the thesis and approach of a module, the list of the seven module pages as links, a sentence saying that this is a read-only copy
+  with synthetic data and a simulated model, and links to the source code and to the page about the project. A reader or a crawler that runs no script gets that text. It does not get
+  the recorded screens, which need the script.
+
 **What is checked, every time it is made.** The command fails, and deletes the folder, if any file holds:
 
 - a password from `.local/env.json` or `.demo/env.json` (also the folders in `PLATFORM_DIR` and `PLATFORM_DEMO_DIR`), or `PLATFORM_DEMO_PASSWORD` if it is set;
 - the words `Set-Cookie`, or any session cookie that was used while recording. Those cookies exist only in the memory of the command and its browser;
 - the real marker of a honey token;
-- the address of an account outside the four companies.
+- the address of an account outside the four companies;
+- the word `noindex`.
 
-It also fails if, opened from the plain file server, any page asks anything of another address, asks for anything under `/api/`, gets an answer that is not a success or asks for a record the copy does not hold, if a module page shows a problem before a button is pressed, or if no button says that the copy is read-only.
+It fails in the same way if a page has no title, no description or no text for a reader without scripts, if two pages have the same title, if a page does not name its own address
+although `SNAPSHOT_URL` was set, or names one although it was not, or if `robots.txt` is missing or `sitemap.xml` is there without `SNAPSHOT_URL`.
+
+It also fails if, opened from the plain file server, any page asks anything of another address, asks for anything under `/api/`, gets an answer that is not a success or asks for a record the copy does not hold, if a module page shows a problem before a button is pressed, if the tab of an opened page is not called what the file of that page says, if `robots.txt`, `sitemap.xml` or the plain text of a page is not answered by that server, or if no button says that the copy is read-only.
 
 **Honey tokens.** The AI Infrastructure security view lists each decoy with its marker, the text the platform looks for in what is sent to a model. In the copy every marker is
 replaced by one of the same shape with zeros for its random part, such as `sk-decoy-00000000000000000000000000000000` and `DECOY-000000000000`, wherever it appeared.
@@ -156,6 +178,7 @@ npm run deploy            # npx wrangler@4 deploy
 - `assets.directory` is `./snapshot`.
 - `html_handling` is `auto-trailing-slash`, the default: `/platform/modules/data` is sent on to `/platform/modules/data/`, which answers with the copy of the page in that folder, and the portal takes the slash off again.
 - `not_found_handling` is `404-page`: an address with no file gets `404.html` with status 404, so the portal opens and says the page is not there, and a missing file under `/assets/` or `/snapshot/` is not answered with a page and status 200.
+- `robots.txt` and `sitemap.xml` are files at the top of the folder, so they are served as they are. Cloudflare may put its own lines of comment in front of `robots.txt`.
 
 Wrangler is not a dependency of this project. `npm run deploy` fetches it with `npx`.
 

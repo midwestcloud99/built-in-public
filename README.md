@@ -6,6 +6,33 @@ Seven modules of an enterprise AI platform on one API, one worker and one Postgr
 
 I asked for it myself. I wanted my developer profile to stand apart, and most portfolio answers to "how would you bring AI into a company without losing control of cost, data and accountability?" are a slide or a chat window. I wanted one that runs: a platform where each concern is a working module, and where every claim on a screen can be traced to a record in the database.
 
+## What it is, in industry terms
+
+The modules have plain names in the portal. For a technical reader, this is the established pattern behind each one, and the file to open first.
+
+| | Module | The pattern | How it is done here | Open first |
+|---|---|---|---|---|
+| 1 | Executive Management | AI portfolio and value tracking | Business cases with stated assumptions, hours saved calculated in exact whole-number arithmetic, cost and payback from each initiative's plan, and scale, redesign or stop decisions kept with their evidence | `modules/executive/value.ts` |
+| 2 | Data Platform | Medallion pipeline with entity resolution | Raw, cleaned and merged layers (bronze, silver, gold). Rows are matched on email, phone and trigram name similarity into one golden record per party; an uncertain pair waits for a person | `modules/data/matching.ts` |
+| 3 | Knowledge Platform | Permission-aware retrieval with citations | PostgreSQL full-text search, filtered by what the asker may read before ranking, returning quoted passages with their source. A refusal and "nothing found" look the same to the asker | `modules/knowledge/search.ts` |
+| 4 | AI Infrastructure | LLM gateway | A model catalog with second-person approval, routing by data label, size and price, a monthly budget and rate limit reserved in one database transaction, prompt inspection for secrets, planted instructions and decoys, and a record of every request | `modules/ai-infrastructure/gateway.ts` |
+| 5 | Agent Platform | Agent orchestration with a human in the loop | Steps fixed in code with the model filling in one decision, least-privilege grants of tools and models per agent version, proposals that a person approves, and runs that resume after a crash | `modules/agents/runner.ts` |
+| 6 | Engineering & DevOps | Release management with contract testing | The new API contract is compared with a pinned earlier one and each difference is graded breaking, compatible or not checked; a second person approves on that evidence | `modules/engineering/compare.ts` |
+| 7 | Administration & Governance | RBAC, policy as code and separation of duties | Versioned policy decides every request, the requester can never be the approver, every decision is logged, and honey tokens catch an agent reading what it has no reason to read | `packages/security/policy.ts` |
+
+Underneath all seven:
+
+- **Multi-tenant isolation in the database.** PostgreSQL row-level security is forced on the tenant tables, so one company's rows are invisible to another's session whatever the application code does.
+- **A transactional outbox and a leased job queue.** The worker takes jobs with a lease, and a job whose worker died is picked up again without repeating what was already done.
+- **One contract.** Every route is declared with a schema, and the OpenAPI document is generated from those declarations.
+- **Architecture decision records** for the choices above, in [`docs/adr`](docs/adr).
+
+Where the pattern's name promises more than is built:
+
+- **Retrieval-augmented generation is split and simulated.** Module 3 is the retrieval half and is lexical: there are no embeddings and no vector index. The answering agent in module 5 is the generation half, and its model is a scripted stand-in.
+- **Retrieval quality is measured, and is not good enough yet.** On 60 test questions the search put the right passage first for 25 of the 40 answerable ones. Access control held in all 60. The figures are in [`modules/knowledge/EVALUATION.md`](modules/knowledge/EVALUATION.md).
+- **The golden record is master data, not an ontology.** It is one clean record per party. Relationships between kinds of things, such as party, policy and claim, are not modelled.
+
 ## How I thought about it
 
 I started from the order in which an organization actually meets these problems, and built one module for each:
@@ -22,7 +49,7 @@ Two decisions shaped everything else. Rules that matter are enforced in the data
 
 ## Testing the edges
 
-The happy path was the small part. Most of the tests are about what must not happen:
+Most of the tests are about what must not happen:
 
 - Restricted text never reaches a model, even when a document is restricted after it was imported.
 - Two requests arriving together cannot overspend the model budget.
@@ -78,12 +105,15 @@ What can be hosted today is a read-only copy of the portal as static files. `npm
 
 ```
 npm run demo                                                      # terminal 1: leave it running
-PLAYWRIGHT_DIR=/a/folder/with/playwright-core npm run snapshot    # terminal 2: writes snapshot/
+SNAPSHOT_URL=https://copy.example \
+  PLAYWRIGHT_DIR=/a/folder/with/playwright-core npm run snapshot  # terminal 2: writes snapshot/
 npx wrangler@4 login                                              # once
 npm run deploy                                                    # npx wrangler@4 deploy
 ```
 
 The snapshot needs a Chromium that Playwright can drive; Playwright is not a dependency of this project. Wrangler is not one either: `npm run deploy` fetches it with `npx`. `npx wrangler@4 deploy --dry-run` reads the configuration and the folder without uploading anything.
+
+`SNAPSHOT_URL` is the address the copy will be served at. The portal on this computer asks search engines to stay away; the copy does not. Each of its pages has its own title, description and plain text for a reader that runs no script, and with `SNAPSHOT_URL` each also names its own address, and `robots.txt` and `sitemap.xml` point there. Without the variable those are left out, and the command says so.
 
 The API, the worker and the database are not ported to Cloudflare. [`docs/HOSTING.md`](docs/HOSTING.md) says what the copy holds, what is checked each time it is made, and what stands between the rest and edge functions.
 
