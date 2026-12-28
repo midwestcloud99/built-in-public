@@ -1,0 +1,92 @@
+{
+  "ranAt": "2026-12-26T01:00:23.666Z",
+  "commit": "not in this repository",
+  "settings": {
+    "minimumShare": 0.3,
+    "maxPassages": 3
+  },
+  "searchHash": "835da76f73b00ee8030207e25c38d1915a316e990c2dcd8fb7d55cb1703dd82d",
+  "corpusHash": "5fc2fae3708676d76958ff774c123cab5254d59e462b082964a6ac7c3ba7a218",
+  "questionsHash": "46cc4c1c48c79a5810d151b19810137e8add34bce046ef81c8342aff526bb2c5",
+  "environment": "Node v20.20.2, PostgreSQL 18.7, linux, Intel(R) Core(TM) i7-8665U CPU @ 1.90GHz; API and database on one machine, requests made in process",
+  "development": {
+    "answerable": {
+      "asked": 27,
+      "firstQuoteRight": 20,
+      "laterQuoteRight": 0,
+      "onlyWrongQuotes": 0,
+      "noAnswer": 7
+    },
+    "unanswerable": {
+      "asked": 6,
+      "firstQuoteRight": 0,
+      "laterQuoteRight": 0,
+      "onlyWrongQuotes": 2,
+      "noAnswer": 4
+    },
+    "noAccess": {
+      "asked": 6,
+      "firstQuoteRight": 0,
+      "laterQuoteRight": 0,
+      "onlyWrongQuotes": 0,
+      "noAnswer": 6
+    },
+    "answersGiven": 22,
+    "passagesQuoted": 28,
+    "passagesRight": 20,
+    "passagesForbidden": 0,
+    "citationsOpened": 28,
+    "citationsMatching": 28,
+    "noAnswerReplies": 17,
+    "differentNoAnswerReplies": 0,
+    "namedDocumentRequests": 1,
+    "namedDocumentRefusalsRecorded": 1,
+    "noAccessAnsweredForPermittedReader": 5,
+    "randomPickExpectedRight": 1.86,
+    "latencyMs": {
+      "median": 6.1,
+      "p95": 11.6,
+      "samples": 39
+    }
+  },
+  "heldOut": {
+    "answerable": {
+      "asked": 13,
+      "firstQuoteRight": 5,
+      "laterQuoteRight": 1,
+      "onlyWrongQuotes": 0,
+      "noAnswer": 7
+    },
+    "unanswerable": {
+      "asked": 4,
+      "firstQuoteRight": 0,
+      "laterQuoteRight": 0,
+      "onlyWrongQuotes": 1,
+      "noAnswer": 3
+    },
+    "noAccess": {
+      "asked": 4,
+      "firstQuoteRight": 0,
+      "laterQuoteRight": 0,
+      "onlyWrongQuotes": 0,
+      "noAnswer": 4
+    },
+    "answersGiven": 7,
+    "passagesQuoted": 9,
+    "passagesRight": 6,
+    "passagesForbidden": 0,
+    "citationsOpened": 9,
+    "citationsMatching": 9,
+    "noAnswerReplies": 14,
+    "differentNoAnswerReplies": 0,
+    "namedDocumentRequests": 2,
+    "namedDocumentRefusalsRecorded": 2,
+    "noAccessAnsweredForPermittedReader": 1,
+    "randomPickExpectedRight": 0.76,
+    "latencyMs": {
+      "median": 5.6,
+      "p95": 7.1,
+      "samples": 21
+    }
+  }
+}

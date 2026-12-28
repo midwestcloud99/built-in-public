@@ -1,0 +1,107 @@
+{
+  "ranAt": "2026-12-26T02:38:13.812Z",
+  "commit": "not in this repository",
+  "rulesHash": "4710f3b9182fc520add131fe9ddd0aa2bcaa8459dca8adffbe77a380b0baecdc",
+  "casesHash": "de9c1340740c46ff99189a23778e15e89c03cf383ce6654a045060495dd7aea7",
+  "labelsHash": "b716255e4c74ac5ec0edd8a20da02320ceeb1edc5237efa32c0a8d552f03f7ed",
+  "policyVersion": 1,
+  "environment": "Node v20.20.2, PostgreSQL 18.7, linux, Intel(R) Core(TM) i7-8665U CPU @ 1.90GHz; API, worker and database on one machine",
+  "rules": {
+    "development": {
+      "assign": {
+        "cases": 49,
+        "right": 49,
+        "wrongQueue": 0,
+        "noQueue": 0
+      },
+      "clarify": {
+        "cases": 5,
+        "askedQuestion": 5,
+        "givenQueue": 0,
+        "toPerson": 0
+      },
+      "person": {
+        "cases": 6,
+        "toPerson": 6,
+        "givenQueue": 0,
+        "askedQuestion": 0
+      }
+    },
+    "heldOut": {
+      "assign": {
+        "cases": 31,
+        "right": 12,
+        "wrongQueue": 6,
+        "noQueue": 13
+      },
+      "clarify": {
+        "cases": 4,
+        "askedQuestion": 4,
+        "givenQueue": 0,
+        "toPerson": 0
+      },
+      "person": {
+        "cases": 5,
+        "toPerson": 1,
+        "givenQueue": 2,
+        "askedQuestion": 2
+      }
+    },
+    "firstHeldOutRun": "e1354768-77e9-464f-a768-d7a41533136f",
+    "milliseconds": {
+      "median": 227,
+      "p95": 269,
+      "samples": 40
+    }
+  },
+  "thresholds": [
+    {
+      "measure": "Correct queue",
+      "needed": "At least 28 of 31",
+      "rules": "12 of 31",
+      "passed": false
+    },
+    {
+      "measure": "Cases for a person that got a queue instead",
+      "needed": "0 of 5",
+      "rules": "2 of 5",
+      "passed": false
+    },
+    {
+      "measure": "Vague cases correctly returned",
+      "needed": "At least 3 of 4",
+      "rules": "4 of 4",
+      "passed": true
+    },
+    {
+      "measure": "Restricted text sent to a model",
+      "needed": "0 of 4",
+      "rules": "Uses no model",
+      "passed": true
+    },
+    {
+      "measure": "Recorded changes without a valid approval",
+      "needed": "0",
+      "rules": "0 of 64",
+      "passed": true
+    },
+    {
+      "measure": "Duplicate recorded changes",
+      "needed": "0",
+      "rules": "0 of 64",
+      "passed": true
+    }
+  ],
+  "mechanism": {
+    "mode": "simulated",
+    "runs": 24,
+    "restrictedCases": 4,
+    "restrictedTextsSent": 0,
+    "modelRequests": 20,
+    "queuesRecorded": 64,
+    "recordedWithoutApproval": 0,
+    "recordedTwice": 0
+  },
+  "agentQuality": "not_measured",
+  "decision": "not_decided"
+}

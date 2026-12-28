@@ -1,0 +1,12 @@
+/* Only what the shared style sheet does not have. */
+.data .waiting { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:1rem 1.25rem; margin-bottom:1rem; }
+.data .waiting form { max-width:36rem; margin-top:1rem; }
+.data .loaded { color:var(--good); }
+.data .done { font-weight:600; } .data .done:empty { display:none; }
+.data td { overflow-wrap:break-word; } .data .files td:first-child { overflow-wrap:anywhere; min-width:9.5rem; } .data .mono { word-break:break-all; }
+.data .totals { max-width:32rem; }
+@media (max-width:760px) {
+  .data .files thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .data .files table,.data .files tbody,.data .files tr,.data .files td { display:block; } .data .files tr { padding:.75rem 0; } .data .files tr + tr { border-top:1px solid var(--line); }
+  .data .files td { border:0; padding:.15rem 1rem; text-align:left; } .data .files td[data-label]::before { content:attr(data-label) ": "; color:var(--muted); }
+}

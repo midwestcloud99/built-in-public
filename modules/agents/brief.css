@@ -1,0 +1,4 @@
+.ag-brief { display:flex; flex-direction:column; gap:1rem; } .ag-brief-said { margin:0; font-size:1rem; overflow-wrap:anywhere; color:var(--ink); } .ag-brief-said small { display:block; color:var(--muted); font-size:.72rem; }
+.ag-brief-sections { display:grid; grid-template-columns:repeat(auto-fit,minmax(14rem,1fr)); gap:1rem; } .ag-brief-sections > div { border:1px solid var(--line); border-radius:12px; padding:.85rem 1rem; background:var(--panel); min-width:0; }
+.ag-brief-sections h3 { margin:0 0 .45rem; font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); } .ag-brief-sections ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.2rem; font-size:.9rem; color:var(--ink); overflow-wrap:anywhere; }
+.ag-brief-sections li:first-child { font-weight:650; } .ag-brief-foot { color:var(--muted); font-size:.78rem; }

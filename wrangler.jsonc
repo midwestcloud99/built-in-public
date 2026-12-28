@@ -1,0 +1,12 @@
+{
+  // The read-only copy of the portal, served as static files. `npm run snapshot` writes ./snapshot; see docs/HOSTING.md.
+  // There is no Worker script: the API, the worker and the database are not part of what is deployed.
+  "name": "enterprise-ai-platform",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./snapshot",
+    // Every page of the portal has its own index.html in a folder. Any other address gets ./snapshot/404.html with status 404.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

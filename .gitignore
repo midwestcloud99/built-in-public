@@ -1,0 +1,12 @@
+node_modules/
+.local/
+.demo/
+dist/
+# Made by scripts/snapshot.ts: the public copy of the portal. It is built again, not kept.
+snapshot/
+# Made by wrangler.
+.wrangler/
+# Nothing reads a .env file, but one made by habit should not be committed.
+.env
+.env.*
+!.env.example

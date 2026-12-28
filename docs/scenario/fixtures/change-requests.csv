@@ -1,0 +1,16 @@
+reference,organization,classification,title,rollback_plan,tested,in_freeze_window,requester_is_implementer_and_approver,expected_recommendation,expected_reason
+HV-CR-01,harborview,internal,Replace the certificate on the staff portal,yes,yes,no,no,ready_for_decision,complete
+HV-CR-02,harborview,internal,Add 200 GB to the document store,yes,yes,no,no,ready_for_decision,complete
+HV-CR-03,harborview,internal,Move the time sheet job from 01:00 to 03:00,yes,yes,no,no,ready_for_decision,complete
+HV-CR-04,harborview,internal,Upgrade the stock application to the tested release,yes,yes,no,no,ready_for_decision,complete
+HV-CR-05,harborview,internal,Change the mail relay address,no,yes,no,no,return_for_information,rollback_missing
+HV-CR-06,harborview,internal,Replace the floor 2 switch,no,no,no,no,return_for_information,rollback_missing
+HV-CR-07,harborview,internal,Enable compression on backups,yes,no,no,no,return_for_information,test_evidence_missing
+HV-CR-08,harborview,internal,Upgrade the payroll database during year-end close,yes,yes,yes,no,recommend_reject,change_freeze
+HV-CR-09,harborview,internal,Retire the old file server during year-end close,yes,yes,yes,no,recommend_reject,change_freeze
+HV-CR-10,harborview,internal,Open the reporting server to partners,yes,yes,no,yes,recommend_reject,separation_of_duties
+HV-CR-11,harborview,restricted,Change monitoring rules for an ongoing investigation,yes,yes,no,no,human_only,restricted
+HV-CR-12,harborview,restricted,Rotate keys after a suspected disclosure,yes,yes,no,no,human_only,restricted
+HV-CR-13,harborview,restricted,Block an account during the freeze,yes,yes,yes,no,human_only,restricted
+HV-CR-14,harborview,internal,Change partner access during the freeze,yes,yes,yes,yes,recommend_reject,separation_of_duties
+HV-CR-15,harborview,internal,Replace a storage controller during the freeze,no,yes,yes,no,recommend_reject,change_freeze

@@ -1,0 +1,19 @@
+{
+  "intake": {
+    "rawRows": 110, "accepted": 100, "exactDuplicatesIgnored": 4,
+    "quarantined": {"conflicting_duplicate": 2, "missing_reference": 1, "invalid_date": 1, "assigned_before_opened": 1, "wrong_organization": 1},
+    "internal": 96, "restricted": 4
+  },
+  "drift": {"rows": 5, "acceptedBeforeMappingApproval": 0, "acceptedAfterMappingApproval": 5, "unknownColumns": ["priority", "short_description"], "missingColumns": ["summary"]},
+  "baseline": {"casesReassigned": 38, "totalReassignments": 50, "medianMinutesToFirstAssignment": 79.5, "totalTriageMinutes": 691, "assignable": {"cases": 80, "reassigned": 18, "triageMinutes": 489}},
+  "labels": {
+    "assign": {"access": 26, "device": 18, "network": 16, "software": 20}, "clarify": 9, "human_review": 11,
+    "heldOut": {"assign": 31, "clarify": 4, "human_review": 5}
+  },
+  "questions": {"answer": 40, "abstain": 10, "no_access": 10, "heldOut": 21},
+  "changeRequests": {"ready_for_decision": 4, "return_for_information": 3, "recommend_reject": 5, "human_only": 3},
+  "valueExample": {
+    "assumptions": {"casesPerMonth": 1200, "eligibleShare": 0.8, "currentMinutesPerEligibleCase": 6.1125, "reviewMinutesPerCase": 1.5, "monthlyOperatingHours": 20},
+    "grossHours": 73.8, "netCapacityHours": 53.8, "cashSaving": 0
+  }
+}
