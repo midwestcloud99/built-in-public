@@ -2,6 +2,51 @@
 
 Seven modules of an enterprise AI platform on one API, one worker and one PostgreSQL database, behind one portal: funding an AI initiative, loading its data, answering from documents, controlling the models, letting an agent act, releasing a change, and keeping all of it accountable. Every organization, person and case in it is synthetic. No real model is connected: a small program started with the platform plays the model provider, and its answers are scripted.
 
+## Why I built this
+
+I asked for it myself. I wanted my developer profile to stand apart, and most portfolio answers to "how would you bring AI into a company without losing control of cost, data and accountability?" are a slide or a chat window. I wanted one that runs: a platform where each concern is a working module, and where every claim on a screen can be traced to a record in the database.
+
+## How I thought about it
+
+I started from the order in which an organization actually meets these problems, and built one module for each:
+
+1. **Money first.** Nothing gets funded without stated assumptions, and nothing scales without measured results.
+2. **Then the data.** Every imported row has to be accounted for before anything downstream can be trusted.
+3. **Then answers.** People may only get answers from documents they are allowed to read, with the source quoted.
+4. **Then the models.** One gateway, so cost and exposure are controlled in one place.
+5. **Then agents.** An agent acts only inside its limits, and a person approves each change.
+6. **Then change.** A release is approved on evidence by someone other than its author.
+7. **Then accountability.** Policy decides who may do what, and nobody approves their own work.
+
+Two decisions shaped everything else. Rules that matter are enforced in the database, not only in the application, so a bug in a route cannot get around them. And the model provider is simulated, so every behaviour, including failure, is repeatable in a test.
+
+## Testing the edges
+
+The happy path was the small part. Most of the tests are about what must not happen:
+
+- Restricted text never reaches a model, even when a document is restricted after it was imported.
+- Two requests arriving together cannot overspend the model budget.
+- A person cannot approve their own change, by any route, including directly in the database.
+- A planted decoy credential (a honey token) stops a request at the gateway and is recorded.
+- A worker killed in the middle of a run picks up where it stopped without doing anything twice.
+
+A security review of the finished code found three weaknesses, and all three are closed:
+
+- Retiring a decoy took one person, while switching off the rule that watches for decoys took two. Now both take two.
+- A question's text appeared in a list of runs that roles without access to the sources could read. It is now left out there.
+- The local mode without sign-in would have answered a hostile web page that pointed a name of its own at the machine. It now answers only to its own address.
+
+## What changed when I used it as the sponsor
+
+I reviewed each screen as the executive sponsor who would have to use it, and changed what did not hold up:
+
+- **Screens that explained became screens that show.** Early pages described what a module would do. Each is now a dashboard of figures computed from the platform's own records.
+- **The executive page leads with money.** Committed spend, the payback date and the decisions waiting come first.
+- **Open agent runs are coloured by age.** Anything waiting more than 30 minutes is flagged as stuck, because finished runs were not what an operator needed to see.
+- **Budget and gateway are one view,** because spend only makes sense next to the requests that caused it.
+- **Governance gained an agent-security section:** inspection rules and honey tokens, alongside roles and policy.
+- **Four company profiles** (an insurer, a regional health system, a consumer goods company and a precision manufacturer) show the same platform under different vocabulary and data.
+
 ## Run it locally
 
 Needs Node 22.19 or later on Linux, macOS or WSL. Docker is not required: `npm ci` downloads PostgreSQL 18, and `npm start` runs it in `.local`.
