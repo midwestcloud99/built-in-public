@@ -204,5 +204,5 @@ export function DataDesignPage(props: ModulePageProps) {
   const p = useProfile(), [tab, setTab] = useState<typeof TABS[number][0]>('overview'), d = useParties();
   return <div className="dp"><div className="page-head"><div><h1>Data Platform</h1></div></div>
     <div className="module-tabs" role="group" aria-label="Part of the Data Platform">{TABS.map(([id, name]) => <button key={id} aria-pressed={tab === id} onClick={() => { if (id === 'overview' && tab !== id) d.reloadLanded(); /* A file may have been imported meanwhile. */ setTab(id); }}>{name}</button>)}</div>
-    {tab === 'overview' ? <Overview p={p} d={d} can={props.can} session={props.session} /> : tab === 'sources' ? <Sources d={d} /> : tab === 'pipeline' ? <Pipeline d={d} /> : tab === 'security' ? <Security /> : <div className="dp-live"><DataPage {...props} /></div>}</div>;
+    <div className="module-tab-panel">{tab === 'overview' ? <Overview p={p} d={d} can={props.can} session={props.session} /> : tab === 'sources' ? <Sources d={d} /> : tab === 'pipeline' ? <Pipeline d={d} /> : tab === 'security' ? <Security /> : <div className="dp-live"><DataPage {...props} /></div>}</div></div>;
 }

@@ -49,5 +49,5 @@ export function EngineeringDesignPage(props: ModulePageProps) {
   const [tab, setTab] = useState<'dashboard' | 'checks'>('dashboard');
   return <div className="en-design"><div className="page-head"><div><h1>Engineering and DevOps</h1></div></div>
     <div className="module-tabs" role="group" aria-label="Part of Engineering and DevOps"><button aria-pressed={tab === 'dashboard'} onClick={() => setTab('dashboard')}>Dashboard</button><button aria-pressed={tab === 'checks'} onClick={() => setTab('checks')}>Release checks</button></div>
-    {tab === 'dashboard' ? <Dashboard /> : <div className="en-live"><EngineeringPage {...props} /></div>}</div>;
+    <div className="module-tab-panel">{tab === 'dashboard' ? <Dashboard /> : <div className="en-live"><EngineeringPage {...props} /></div>}</div></div>;
 }

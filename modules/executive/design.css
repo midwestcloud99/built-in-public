@@ -2,7 +2,7 @@
 .ex-design .page-head .ex-new-initiative { min-height:3rem; min-width:11rem; padding:.75rem 1.5rem; font-size:1.05rem; box-shadow:0 3px 10px rgb(0 0 0 / .15); }
 @media (max-width:760px) { .ex-design .page-head .ex-new-initiative { min-width:0; } }
 .ex-keys { background:#fff; margin-bottom:1.25rem; } .ex-up { color:#0b5c52; }
-.ex-two { display:grid; grid-template-columns:1.7fr 1fr; gap:1.25rem; margin-bottom:1.25rem; } .ex-two > section { margin:0; background:#fff; border:1px solid var(--line); border-radius:14px; padding:1.25rem 1.4rem; } .ex-design > section { margin-bottom:1.25rem; }
+.ex-two { display:grid; grid-template-columns:1.7fr 1fr; gap:1.25rem; margin-bottom:1.25rem; } .ex-two > section { margin:0; background:#fff; border:1px solid var(--line); border-radius:14px; padding:1.25rem 1.4rem; } .ex-design > .module-tab-panel > section { margin-bottom:1.25rem; }
 .ex-chart { width:100%; height:auto; } .ex-grid { stroke:#e5e9ef; } .ex-axis { font-size:11px; fill:#566275; } .ex-future { fill:#f4f7fa; } .ex-line { fill:none; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; } .ex-line.cost { stroke:#64748b; } .ex-line.gain { stroke:#0f766e; } .ex-line.dash { stroke-dasharray:6 6; }
 .ex-even { fill:#fff; stroke:#d97706; stroke-width:3; } .ex-mark { font-size:12px; font-weight:700; fill:#92400e; } .ex-mark.gain { fill:#0b5c52; } .ex-mark.cost { fill:#475569; }
 .ex-key { display:inline-flex; align-items:center; gap:.35rem; font-size:.78rem; color:var(--muted); } .ex-key i { width:1.1rem; height:.25rem; border-radius:2px; margin-left:.6rem; } .ex-key .cost { background:#64748b; } .ex-key .gain { background:#0f766e; }

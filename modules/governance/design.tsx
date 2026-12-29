@@ -85,5 +85,5 @@ export function GovernanceDesignPage(props: ModulePageProps) {
   const [tab, setTab] = useState<'overview' | 'controls'>('overview');
   return <div className="gv-design"><div className="page-head"><div><h1>Administration and Governance</h1></div></div>
     <div className="module-tabs" role="group" aria-label="Part of Administration and Governance"><button aria-pressed={tab === 'overview'} onClick={() => setTab('overview')}>Overview</button><button aria-pressed={tab === 'controls'} onClick={() => setTab('controls')}>Controls</button></div>
-    {tab === 'overview' ? <Overview session={props.session} refresh={props.refresh} can={props.can} controls={() => setTab('controls')} /> : <div className="gv-live"><GovernancePage {...props} /></div>}</div>;
+    <div className="module-tab-panel">{tab === 'overview' ? <Overview session={props.session} refresh={props.refresh} can={props.can} controls={() => setTab('controls')} /> : <div className="gv-live"><GovernancePage {...props} /></div>}</div></div>;
 }

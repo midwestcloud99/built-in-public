@@ -20,7 +20,7 @@ type Turn = { id: number; question: string; answer?: AnswerT; error?: RequestErr
 export function KnowledgePage({ can }: ModulePageProps) {
   const [tab, setTab] = useState<'chat' | 'documents'>('chat'), library = can('library.read');
   return <div className="knowledge">{library && <div className="module-tabs" role="group" aria-label="Part of the Knowledge Platform"><button aria-pressed={tab === 'chat'} onClick={() => setTab('chat')}>Chat</button><button aria-pressed={tab === 'documents'} onClick={() => setTab('documents')}>Documents</button></div>}
-    {tab === 'chat' || !library ? <Chat /> : <Documents mayManage={can('document.manage')} />}</div>;
+    <div className={library ? 'module-tab-panel' : undefined}>{tab === 'chat' || !library ? <Chat /> : <Documents mayManage={can('document.manage')} />}</div></div>;
 }
 
 function Chat() {

@@ -236,6 +236,19 @@ try {
       if (await page.locator('.layout.nav-collapsed').count() !== 0) wrong.push(`${where}: module navigation did not expand`);
     }
     // Read-only drill-downs are tested independently so a modal cannot block the other button checks.
+    const tabStrip = page.locator('.module-tabs');
+    if (await tabStrip.count()) {
+      const attached = await tabStrip.evaluate((strip: HTMLElement) => {
+        const active = strip.querySelector<HTMLButtonElement>('button[aria-pressed=true]');
+        const panel = strip.nextElementSibling as HTMLElement | null;
+        if (!active || !panel?.classList.contains('module-tab-panel')) return false;
+        const tabStyle = getComputedStyle(active), panelStyle = getComputedStyle(panel);
+        return Math.abs(active.getBoundingClientRect().bottom - panel.getBoundingClientRect().top) <= 2
+          && tabStyle.backgroundColor === panelStyle.backgroundColor
+          && tabStyle.borderBottomColor === panelStyle.backgroundColor;
+      });
+      if (!attached) wrong.push(`${where}: selected tab is not attached to its content panel`);
+    }
     const tiles = page.locator('main .metric-tile');
     for (let i = 0, count = await tiles.count(); i < count; i++) {
       const tile = tiles.nth(i);

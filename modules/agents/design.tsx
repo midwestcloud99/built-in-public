@@ -89,5 +89,5 @@ export function AgentDesignPage(props: ModulePageProps) {
   const [tab, setTab] = useState<'dashboard' | 'triage'>('dashboard');
   return <div className="ag-design"><div className="page-head"><div><h1>Agent Platform</h1></div></div>
     <div className="module-tabs" role="group" aria-label="Part of the Agent Platform"><button aria-pressed={tab === 'dashboard'} onClick={() => setTab('dashboard')}>Dashboard</button><button aria-pressed={tab === 'triage'} onClick={() => setTab('triage')}>Triage runs</button></div>
-    {tab === 'dashboard' ? <Dashboard {...props} /> : <div className="ag-live"><AgentsPage {...props} /></div>}</div>;
+    <div className="module-tab-panel">{tab === 'dashboard' ? <Dashboard {...props} /> : <div className="ag-live"><AgentsPage {...props} /></div>}</div></div>;
 }
