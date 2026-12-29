@@ -24,23 +24,18 @@ try {
   if (!env.PLAYWRIGHT_DIR || !env.CHROMIUM) {
     const browserDir = join(root, 'browser');
     env.PLAYWRIGHT_DIR = browserDir;
-    env.PLAYWRIGHT_BROWSERS_PATH = join(root, 'browser-cache');
-    await run('npm', ['install', '--prefix', browserDir, '--no-save', '--package-lock=false', 'playwright-core@1.66.1']);
-    await run(process.execPath, [join(browserDir, 'node_modules/playwright-core/cli.js'), 'install', 'chromium']);
-    // Playwright resolves its browser path from the current process, not the child environment.
-    process.env.PLAYWRIGHT_BROWSERS_PATH = env.PLAYWRIGHT_BROWSERS_PATH;
-    const { chromium } = createRequire(join(browserDir, 'lookup.js'))('playwright-core');
-    env.CHROMIUM = chromium.executablePath();
-    const smoke = async () => {
-      const test = await chromium.launch({ executablePath: env.CHROMIUM, args: ['--no-sandbox'] });
-      await test.close();
-    };
-    try { await smoke(); } catch (error) {
-      if (!String(error).includes('shared libraries') && !String(error).includes('dependencies')) throw error;
-      console.log('Installing Chromium runtime dependencies in this isolated build environment.');
-      await run(process.execPath, [join(browserDir, 'node_modules/playwright-core/cli.js'), 'install-deps', 'chromium']);
-      await smoke();
+    // Workers Builds has no root access or browser libraries. Use the packaged Linux headless binary.
+    await run('npm', ['install', '--prefix', browserDir, '--no-save', '--package-lock=false', 'playwright-core@1.66.1', '@sparticuz/chromium@158.0.0']);
+    const req = createRequire(join(browserDir, 'lookup.js'));
+    const { chromium } = req('playwright-core');
+    const { default: bundled } = req('@sparticuz/chromium');
+    env.CHROMIUM = await bundled.executablePath();
+    for (const key of ['LD_LIBRARY_PATH', 'FONTCONFIG_PATH', 'FONTCONFIG_FILE']) {
+      if (process.env[key]) env[key] = process.env[key];
     }
+    // Keep multiple isolated browser contexts available for the snapshot verifier.
+    const test = await chromium.launch({ executablePath: env.CHROMIUM, args: ['--no-sandbox'] });
+    await test.close();
   }
   console.log('Starting isolated synthetic platform and release checks.');
   // The local server prints demo credentials. Keep its log private, not in shared build logs.
