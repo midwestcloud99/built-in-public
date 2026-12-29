@@ -3,6 +3,8 @@
   // There is no Worker script: the API, the worker and the database are not part of what is deployed.
   "name": "enterprise-ai-platform",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "routes": [{ "pattern": "demo.bryan-wheeler.net", "custom_domain": true }],
   "assets": {
     "directory": "./snapshot",
     // Every page of the portal has its own index.html in a folder. Any other address gets ./snapshot/404.html with status 404.

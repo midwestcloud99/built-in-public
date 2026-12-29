@@ -1,4 +1,5 @@
 // What each company of the demo hands in: one export of work to sort, and its procedures. Invented, like the companies. Only data, so a page may read it too.
+import { MARKET_OPERATING } from './markets.ts';
 type Doc = { title: string; restricted?: true; passages: string[] };
 export type MarketData = { prefix: string; /** Internal work, oldest first. */ work: string[]; /** Work whose text no model may read. */ restricted: string[]; documents: Doc[] };
 export const MARKET_DATA: Record<string, MarketData> = {
@@ -62,10 +63,10 @@ export const MARKET_DATA: Record<string, MarketData> = {
 const pad = (n: number) => String(n).padStart(4, '0'), cell = (s: string) => /[",]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 /** The export as the company's system writes it, ending the evening before `now`: a restricted row at every eighth place, two rows sent twice, and two that cannot be read. */
 export function exportOf(organization: string, now: Date): { fileName: string; csv: string } {
-  const d = MARKET_DATA[organization]!, texts = d.work.map(text => ({ text, label: 'internal' })), lines = ['reference,organization,opened_at,first_assigned_at,reassignments,triage_minutes,classification,summary'];
+  const d = MARKET_DATA[organization]!, operating = MARKET_OPERATING[organization]!, texts = d.work.slice(0, operating.workCount).map(text => ({ text, label: 'internal' })), lines = ['reference,organization,opened_at,first_assigned_at,reassignments,triage_minutes,classification,summary'];
   d.restricted.forEach((text, i) => texts.splice(7 + i * 8, 0, { text, label: 'restricted' }));
   const end = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - 6 * 3_600_000, time = (ms: number) => new Date(ms).toISOString().replace('.000Z', 'Z');
-  const row = (n: number, opened = end - (texts.length - n) * 9_300_000) => [`${d.prefix}-${pad(n + 1)}`, organization, time(opened), time(opened + (11 + n * 37 % 170) * 60_000), n % 7 === 3 ? 2 : n % 4 === 1 ? 1 : 0, 3 + n * 5 % 9, texts[n]!.label, cell(texts[n]!.text)].join(',');
+  const row = (n: number, opened = end - (texts.length - n) * 9_300_000) => [`${d.prefix}-${pad(n + 1)}`, organization, time(opened), time(opened + (operating.assignmentBase + n * 37 % operating.assignmentSpread) * 60_000), n % (operating.reassignmentEvery + 3) === 2 ? 2 : n % operating.reassignmentEvery === 1 ? 1 : 0, operating.triageBase + n * 5 % operating.triageSpread, texts[n]!.label, cell(texts[n]!.text)].join(',');
   texts.forEach((_, n) => lines.push(row(n)));
   lines.push(row(2), row(9), `${d.prefix}-${pad(texts.length + 1)},${organization},yesterday,,0,4,internal,${cell(texts[4]!.text)}`, `${d.prefix}-${pad(texts.length + 2)},${organization},${time(end)},${time(end + 600_000)},0,4,secret,Label of a kind this platform does not know`);
   return { fileName: `${d.prefix.toLowerCase()}-work-export.csv`, csv: lines.join('\n') + '\n' };

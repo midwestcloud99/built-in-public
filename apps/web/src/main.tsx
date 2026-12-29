@@ -186,9 +186,9 @@ function App() {
   const ModulePage = module && MODULE_PAGES[module[0]];
   const home = path === '/platform';
   return <><a className="skip" href="#main">Skip to content</a>
-    <header><div><span className="brand"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#2dd4bf" strokeWidth="2" /><circle cx="12" cy="12" r="4" fill="#f59e0b" /></svg>Enterprise AI Platform</span><strong className="tenant">{session.tenantName}</strong><span className="data-note">Synthetic data{SNAPSHOT && ' · Read-only copy'}</span></div><div><ProfilePicker /><ThemeToggle />{people ? null : <><span>{session.name}, {session.role}</span>
+    <header><div><strong className="tenant">{session.tenantName}</strong></div><div><ProfilePicker /><ThemeToggle />{people ? null : <><span>{session.name}, {session.role}</span>
       <button onClick={() => api('POST', '/session/revoke').then(() => { setSession(null); history.pushState(null, '', '/platform'); setPath('/platform'); }, setError)}>Sign out</button></>}</div></header>
-    <div className="layout"><nav aria-label="Platform"><h2>Modules</h2>{MODULES.map(([slug, name], i) => <Link key={slug} to={`/platform/modules/${slug}`} current={module?.[0] === slug}>{ICONS[slug]}<span className="nav-n">{i + 1}</span>{name}</Link>)}</nav>
+    <div className="layout"><nav aria-label="Platform"><h2>Modules</h2>{MODULES.map(([slug, name], i) => <Link key={slug} to={`/platform/modules/${slug}`} current={module?.[0] === slug}>{ICONS[slug]}<span className="nav-n">{i + 1}</span>{name}</Link>)}<p className="demo-note">Synthetic data{SNAPSHOT && ' · Read-only demo'}</p></nav>
       <TopPill /><main id="main" key={session.userId} ref={main} tabIndex={-1}>{session.platformStopped && <p className="stopped" role="status"><strong>The platform is stopped.</strong> You can read records, but new work is refused until an admin or reviewer resumes it.</p>}
         {home ? <Overview can={can} /> : run ? <RunPage key={run} id={run} /> : path === '/platform/decisions' ? <Decisions />
         : entering ? null : module && ModulePage ? <><StoryStrip slug={module[0]} /><ModulePage can={can} session={session} refresh={refresh} /><InfraSection slug={module[0]} /></> 

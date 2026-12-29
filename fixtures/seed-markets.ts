@@ -5,7 +5,7 @@ import { hashPassword, sha256 } from '../packages/security/credentials.ts';
 import { NAMED, PROVIDERS, TEST_TASK } from '../modules/ai-infrastructure/catalog.ts';
 import { documentsOf, exportOf, MARKET_DATA } from './market-data.ts';
 import { partyFilesOf } from './party-data.ts';
-import { MARKETS, portfolio } from './markets.ts';
+import { MARKETS, portfolio, MARKET_OPERATING } from './markets.ts';
 import { POLICY } from './seed.ts';
 
 /** As the seed's policy, and an operator may also propose an initiative: then the sponsor can approve one from the screen without being its proposer. */
@@ -58,6 +58,7 @@ export type Checked = { commit: string; evidence: { kind: 'typecheck' | 'build' 
 export async function tellMarkets(base: string, password: string, /** Runs the checks of a release, the first time a company needs one. */ checked?: () => Promise<Checked | null>) {
   const headers = { 'content-type': 'application/json', origin: base, connection: 'close' };
   for (const org of MARKETS) {
+    const operating = MARKET_OPERATING[org.profile]!;
     const cookies = new Map<string, string>(), person = (key: string) => org.users.find(u => u.key === key)!;
     const as = async (key: string) => { if (!cookies.has(key)) { const r = await fetch(`${base}/api/v1/session`, { method: 'POST', headers, body: JSON.stringify({ email: person(key).email, password }) }); if (!r.ok) throw Error(`${person(key).email} could not sign in (${r.status})`); cookies.set(key, r.headers.get('set-cookie')!.split(';')[0]!); } return cookies.get(key)!; };
     const send = async (key: string, method: 'GET' | 'POST', path: string, body?: unknown) => { const r = await fetch(`${base}/api/v1${path}`, { method, headers: { ...headers, cookie: await as(key), ...(method === 'POST' ? { 'idempotency-key': crypto.randomUUID() } : {}) }, ...(method === 'POST' ? { body: JSON.stringify(body ?? {}) } : {}) }); if (!r.ok) throw Error(`${org.name}: ${method} ${path} answered ${r.status}`); return r.json() as Promise<any>; };
@@ -78,7 +79,7 @@ export async function tellMarkets(base: string, password: string, /** Runs the c
       await send('reviewer', 'POST', `${G}/agent-versions/${id}/activate`, { evaluationId: tested.id, replaces: null });
     }
     // A budget, the eight named models, and a first round of test requests, of which the restricted one is refused before any provider sees it.
-    if (!(await send('sponsor', 'GET', `${A}/budget`)).budget) await send('sponsor', 'POST', `${A}/budget`, { monthlyMicros: 2_500_000_000, requestsPerMinute: 120, expectedVersion: 0 });
+    if (!(await send('sponsor', 'GET', `${A}/budget`)).budget) await send('sponsor', 'POST', `${A}/budget`, { monthlyMicros: operating.monthlyBudgetDollars * 1_000_000, requestsPerMinute: operating.requestsPerMinute, expectedVersion: 0 });
     if (!(await send('sponsor', 'GET', `${A}/models`)).items.length) {
       const initiativeId = (await send('sponsor', 'GET', '/initiatives')).items.find((i: { status: string }) => i.status === 'approved')?.id, models: string[] = [];
       for (const [provider, { models: offered }] of Object.entries(PROVIDERS)) for (const name of Object.keys(offered)) { const card = NAMED[name as keyof typeof NAMED]; if (!card) continue;
@@ -91,7 +92,7 @@ export async function tellMarkets(base: string, password: string, /** Runs the c
     const D = '/modules/data', K = '/modules/knowledge', T = '/modules/agents';
     if (!(await send('operator', 'GET', `${D}/imports`)).items.length) await send('operator', 'POST', `${D}/imports`, exportOf(org.profile, new Date()));
     if (!(await send('reviewer', 'GET', `${K}/documents`)).items.length) await send('reviewer', 'POST', `${K}/documents`, { source: 'procedures.json', documents: documentsOf(org.profile) });
-    // The first runs of the triage agent: three approved by the reviewer, the others left waiting for a person.
+    // The first runs of the triage agent: a company-specific number approved by the reviewer, the others left waiting for a person.
     const work = (await send('sponsor', 'GET', '/initiatives')).items.find((i: { status: string }) => i.status === 'approved')?.id, sorter_ = async () => { const c = await send('operator', 'GET', `${T}/choices`); return { cases: c.cases, triage: c.agents.find((a: { name: string }) => a.name.endsWith('-triage')) }; };
     let { cases, triage } = await sorter_();
     // A database from before the line above has the agent switched on first. A new version, switched on now, may use the model.
@@ -99,12 +100,12 @@ export async function tellMarkets(base: string, password: string, /** Runs the c
       const made = await send('operator', 'POST', `${G}/agents/${old.id}/versions`, { spec: { ...live.spec, instructions: `${live.spec.purpose} Propose one team, or pass it to a person.` } }), tested = await send('operator', 'POST', `${G}/agent-versions/${made.id}/evaluations`, TYPED_RESULTS);
       await send('reviewer', 'POST', `${G}/agent-versions/${made.id}/activate`, { evaluationId: tested.id, replaces: live.id }); ({ cases, triage } = await sorter_()); }
     if (work && triage && !(await send('operator', 'GET', `${T}/runs`)).items.some((r: { answer: { outcome: string } | null }) => r.answer?.outcome === 'queue')) {
-      const oldest: { id: string; classification: string }[] = [...cases].reverse(), picked = [...oldest.filter(c => c.classification === 'internal').slice(0, 6), ...oldest.filter(c => c.classification !== 'internal').slice(0, 1)];
+      const oldest: { id: string; classification: string }[] = [...cases].reverse(), picked = [...oldest.filter(c => c.classification === 'internal').slice(0, operating.triageRuns), ...oldest.filter(c => c.classification !== 'internal').slice(0, 1)];
       for (const c of picked) await send('operator', 'POST', '/runs', { initiativeId: work, task: 'agents.triage', input: { caseId: c.id, agentVersionId: triage.versionId } });
       // The worker does them. If it is slow, the runs stay as they are and nothing else depends on them.
       for (let tries = 0; tries < 60; tries++) { const open = (await send('operator', 'GET', `${T}/runs`)).items.filter((r: { status: string }) => r.status === 'queued' || r.status === 'running'); if (!open.length) break; await new Promise(r => setTimeout(r, 500)); }
       const waiting = (await send('reviewer', 'GET', `${G}/approvals`)).waiting ?? [];
-      for (const a of waiting.slice(-3)) await send('reviewer', 'POST', `${G}/approvals/${a.id}/decide`, { approve: true, reason: 'I read it, and this team fits.', payloadHash: a.payloadHash });
+      for (const a of waiting.slice(-operating.approvals)) await send('reviewer', 'POST', `${G}/approvals/${a.id}/decide`, { approve: true, reason: 'I read it, and this team fits.', payloadHash: a.payloadHash });
     }
     // Two honey tokens, planted by the admin. One is put where an agent will find it: a row of a second file, which is not real work. Sorting that row, and a test request whose text gives orders, are both refused at the gateway.
     const S = `${A}/security`;
