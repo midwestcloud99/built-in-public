@@ -27,6 +27,8 @@ try {
     env.PLAYWRIGHT_BROWSERS_PATH = join(root, 'browser-cache');
     await run('npm', ['install', '--prefix', browserDir, '--no-save', '--package-lock=false', 'playwright-core@1.66.1']);
     await run(process.execPath, [join(browserDir, 'node_modules/playwright-core/cli.js'), 'install', 'chromium']);
+    // Playwright resolves its browser path from the current process, not the child environment.
+    process.env.PLAYWRIGHT_BROWSERS_PATH = env.PLAYWRIGHT_BROWSERS_PATH;
     const { chromium } = createRequire(join(browserDir, 'lookup.js'))('playwright-core');
     env.CHROMIUM = chromium.executablePath();
     const test = await chromium.launch({ executablePath: env.CHROMIUM, args: ['--no-sandbox'] });
