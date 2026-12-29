@@ -1,7 +1,7 @@
 import { Component, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { api, type RequestError } from '../../apps/web/src/api.ts';
 import type { ModulePageProps } from '../../apps/web/src/modules.ts';
-import { Link, Problem, useLoad, when } from '../../apps/web/src/ui.tsx';
+import { Metric, Link, Problem, useLoad, when } from '../../apps/web/src/ui.tsx';
 import type { BaselineT, CaseT, ContentT, DecisionsT, DecisionT, OverviewT, RemovedCostT, ReviewReplyT, ReviewT } from './contract.ts';
 import { CaseForm } from './form.tsx';
 import { Checks, Compare, day, dollars, Net, num, signed, Sources, Tag, VolumeChart } from './parts.tsx';
@@ -135,11 +135,12 @@ export function Decided({ d, today, draw, children }: { d: DecisionT; today: (()
 function Numbers({ r, live, can, me, busy, act, children }: Shared & { r: ReviewT; live: boolean; children?: ReactNode }) {
   const k = r.case, f = k.forecast, b = k.baseline, pick = chosen(k), funded = pick.kind !== 'do_nothing';
   return <>
-    <dl className="exec-tiles">
-      <div><dt>Triage today</dt><dd><span className="exec-big">{num(Math.round(b.triageMinutes / 6) / 10)}</span> hours</dd><dd className="exec-from"><Tag basis="measured">Measured, synthetic</Tag> <Files b={b} /></dd></div>
-      {funded && <div className="exec-forecast"><dt>Forecast, net hours a month</dt><dd className="exec-pairs"><span><span className="exec-big">{signed(f.atRecordedVolume.netHours)}</span> at {num(b.cases)} cases</span><span><span className="exec-big">{signed(f.chosen.netHours)}</span> at {num(k.content.volume.value)} cases</span></dd><dd className="exec-from"><Tag basis="assumed" /> <Why to="exec-assumptions">See assumptions</Why></dd></div>}
-      <div className={r.observed ? '' : 'exec-blank'}><dt>Observed</dt>{r.observed ? <><dd><span className="exec-big">{signed(r.observed.netHours)}</span> hours over {num(r.observed.cases)} cases</dd><dd className="exec-from"><Tag basis={r.observed.mode === 'simulated' ? 'simulated' : 'typed'}>{r.observed.mode === 'simulated' ? undefined : `Timed by ${r.observed.timedBy}`}</Tag> <Sources list={r.observed.sources} /></dd>{r.observed.note && <dd className="exec-from">{r.observed.note}</dd>}</> : <><dd className="exec-none">{r.unreadable ? 'Could not be read' : 'Not measured yet'}</dd><dd className="exec-from">{r.checks.find(c => c.id === 'net_hours')?.note ?? 'Nobody has timed any cases.'}</dd></>}</div>
-      <div><dt>Cash</dt><dd><span className="exec-big">{dollars(r.cashRemovedCents)}</span>{r.cashRemovedCents ? ' a month removed' : ''}</dd><dd className="exec-from">{r.cashRemovedCents ? <><Tag basis="typed" /> <Why to="exec-cash">See which costs</Why></> : 'Hours are not savings. No cost has been removed.'}</dd></div></dl>
+    <div className="key-numbers ex-keys">
+      <Metric label="Triage today (measured)" value={<>{num(Math.round(b.triageMinutes / 6) / 10)} hours</>} detail={<>{num(b.cases)} synthetic cases. {b.files.length} source files: {b.files.slice(0, 2).map(f => f.fileName).join(', ')}{b.files.length > 2 ? ` and ${b.files.length - 2} more` : ''}.</>} target="Behind the numbers" />
+      {funded && <Metric label="Forecast net hours / month" value={<>{signed(f.chosen.netHours)} h</>} detail={<>At {num(k.content.volume.value)} forecast cases: {signed(f.chosen.netHours)} hours. At {num(b.cases)} recorded cases: {signed(f.atRecordedVolume.netHours)} hours. Based on assumptions.</>} onExplore={() => jump('exec-assumptions')} />}
+      <Metric label="Observed hours" value={r.observed ? signed(r.observed.netHours) + ' h' : r.unreadable ? 'Unavailable' : 'Not measured'} detail={r.observed ? <>{r.observed.mode === 'simulated' ? 'Simulated' : `Timed by ${r.observed.timedBy}`} over {num(r.observed.cases)} cases. {r.observed.note}</> : r.checks.find(c => c.id === 'net_hours')?.note ?? 'Nobody has timed any cases.'} target="What it must prove" />
+      <Metric label="Cash removed / month" value={dollars(r.cashRemovedCents)} detail={r.cashRemovedCents ? 'Recorded actual costs removed. Review the supporting cost evidence.' : 'Hours are not savings. No cost has been removed.'} onExplore={() => jump('exec-cash')} />
+    </div>
     <div className="exec-two">
       {funded && <section aria-labelledby="exec-volume"><h2 id="exec-volume">{gain(f.breakEvenVolume)}</h2><p><Tag basis="assumed" /> Forecast net hours a month, by number of cases. The {num(b.cases)} cases on record were{period(b)}.</p>
         <VolumeChart forecast={f} planned={k.content.volume.value} recorded={b.cases} /><Compare r={r} /></section>}

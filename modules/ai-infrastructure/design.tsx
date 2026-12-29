@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { api, type RequestError } from '../../apps/web/src/api.ts';
 import type { ModulePageProps } from '../../apps/web/src/modules.ts';
-import { actAs, Card, num as n, Problem, REASONS, useLoad } from '../../apps/web/src/ui.tsx';
+import { Metric, actAs, Card, num as n, Problem, REASONS, useLoad } from '../../apps/web/src/ui.tsx';
 import type { InitiativeT, Page } from '../../packages/contracts/index.ts';
 import { NAMED, SAMPLE_NAMES, SAMPLES, TEST_TASK, TIERS } from './catalog.ts';
 import type { BudgetT, CallT, ModelT } from './contract.ts';
@@ -36,11 +36,11 @@ function Overview({ can, session }: Pick<ModulePageProps, 'can' | 'session'>) {
     void actAs(session, 'operator', () => api('POST', '/runs', { initiativeId: work.id, task: TEST_TASK, input: { modelId: 'auto', sample } }), 'send it').catch(setError).finally(() => { setBusy(false); setTimeout(() => { calls.reload(); budget.reload(); }, 1200); }); };
   return <><Problem error={error ?? budget.error ?? models.error ?? calls.error} />
     <Card title="Key numbers"><div className="key-numbers">
-      <div><span>Budget this month</span><strong>{b?.budget ? usd(limit) : 'None'}</strong><small>{b?.budget ? month : 'Every request is refused without one'}</small></div>
-      <div><span>Spent so far</span><strong>{usd(spent)}</strong><small>{limit ? spent / limit < 0.0001 ? (spent ? 'Under 0.01% of the budget' : 'Nothing used yet') : `${(spent / limit * 100).toFixed(spent / limit < 0.01 ? 2 : 1)}% of the budget` : 'No budget set'}</small></div>
-      <div><span>Requests</span><strong>{n(all.length)}{calls.data?.nextCursor ? '+' : ''}</strong><small>{refused} refused before any provider saw them</small></div>
-      <div><span>Answered by a fast model</span><strong>{answered.length ? `${Math.round(fast / answered.length * 100)}%` : '—'}</strong><small>{answered.length} answered</small></div>
-      <div><span>Models approved</span><strong>{approved.length}</strong><small>From {vendors.length} {vendors.length === 1 ? 'provider' : 'providers'}, each by a second person</small></div></div></Card>
+      <Metric label="Budget this month" value={<>{b?.budget ? usd(limit) : 'None'}</>} detail={<>{b?.budget ? month : 'Every request is refused without one'}</>} target="Budget for" />
+      <Metric label="Spent so far" value={<>{usd(spent)}</>} detail={<>{limit ? spent / limit < 0.0001 ? (spent ? 'Under 0.01% of the budget' : 'Nothing used yet') : `${(spent / limit * 100).toFixed(spent / limit < 0.01 ? 2 : 1)}% of the budget` : 'No budget set'}</>} target="Budget for" />
+      <Metric label="Requests" value={<>{n(all.length)}{calls.data?.nextCursor ? '+' : ''}</>} detail={<>{refused} refused before any provider saw them</>} target="Recent requests" />
+      <Metric label="Answered by a fast model" value={<>{answered.length ? `${Math.round(fast / answered.length * 100)}%` : '—'}</>} detail={<>{answered.length} answered</>} target="Recent requests" />
+      <Metric label="Models approved" value={<>{approved.length}</>} detail={<>From {vendors.length} {vendors.length === 1 ? 'provider' : 'providers'}, each by a second person</>} target="Models" /></div></Card>
     <Card title={`Budget for ${month}`} aside={<><span className="hint">{b?.budget ? `${b.budget.requestsPerMinute} requests a minute · set by ${b.budget.setBy}` : ''}</span>{can('budget.set') && <button onClick={() => setEditing(!editing)}>{editing ? 'Close' : 'Change budget'}</button>}</>}>
       {editing && <form className="panel ai-form" onSubmit={save}><label>Dollars a month<input name="dollars" type="number" min={0} step="1" required defaultValue={limit / 1e6} /></label><label>Requests a minute<input name="rate" type="number" min={1} max={1000} required defaultValue={b?.budget?.requestsPerMinute ?? 60} /></label><button className="primary" disabled={busy}>Save budget</button></form>}
       <div className="ai-bar" role="img" aria-label={`${usd(spent)} of ${usd(limit)} spent`}>{limit > 0 && perVendor.map(([v, c]) => <i key={v} style={{ width: `${Math.max(c / limit * 100, c ? 0.4 : 0)}%`, background: VENDORS[v] }} title={`${v}: ${usd(c)}`} />)}</div>

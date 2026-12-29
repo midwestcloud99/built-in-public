@@ -1,5 +1,5 @@
 // Shared by the portal shell and module pages.
-import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import type { SessionT } from '../../../packages/contracts/index.ts';
 import { api, RequestError, SNAPSHOT } from './api.ts';
 
@@ -82,4 +82,30 @@ export function Problem({ error }: { error?: RequestError }) {
   return <div className="problem" role="alert"><p>{error.message}</p>
     {error.detail.runId && <p><Link to={`/platform/runs/${error.detail.runId}`}>View the refused run</Link></p>}
     {error.detail.correlationId && <p className="ref">Correlation ID {error.detail.correlationId}</p>}</div>;
+}
+
+/** A read-only metric. The tile shows only its label and value; evidence and navigation are available on demand. */
+export function Metric({ label, value, detail, target, tab, onExplore, className, valueClass }: { label: ReactNode; value: ReactNode; detail: ReactNode; target?: string; tab?: string; onExplore?: () => void; className?: string; valueClass?: string }) {
+  const dialog = useRef<HTMLDialogElement>(null), title = useId(), trigger = useRef<HTMLButtonElement>(null), navigating = useRef(false);
+  const close = () => dialog.current?.close();
+  const explore = () => {
+    navigating.current = true;
+    close();
+    if (onExplore) { onExplore(); return; }
+    if (tab) {
+      const button = Array.from(document.querySelectorAll<HTMLButtonElement>('.module-tabs button')).find(b => b.textContent?.trim() === tab);
+      button?.click(); button?.focus();
+    }
+    if (target) requestAnimationFrame(() => {
+      const heading = Array.from(document.querySelectorAll<HTMLElement>('main h2, main h3')).find(h => !h.closest('dialog') && h.textContent?.trim().startsWith(target));
+      if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); heading.scrollIntoView({ block: 'start', behavior: 'instant' }); }
+    });
+  };
+  return <div className={`metric-cell${className ? ' ' + className : ''}`}>
+    <button ref={trigger} type="button" className="metric-tile" aria-haspopup="dialog" title="View metric details" onClick={() => { navigating.current = false; dialog.current?.showModal(); }}><span>{label}</span><strong className={valueClass}>{value}</strong><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg></button>
+    <dialog className="metric-dialog" ref={dialog} aria-labelledby={title} onClose={() => { if (!navigating.current) trigger.current?.focus(); }} onClick={e => { if (e.target === e.currentTarget) close(); }}>
+      <div className="metric-dialog-content"><div className="metric-dialog-head"><h2 id={title}>{label}</h2><button type="button" className="metric-close" aria-label="Close metric details" onClick={close}>×</button></div><p className={`metric-dialog-value${valueClass ? ' ' + valueClass : ''}`}>{value}</p><div className="metric-detail">{detail}</div>
+      {(target || tab || onExplore) && <button type="button" className="metric-explore primary" onClick={explore}>{tab ? 'View ' + tab.toLowerCase() : 'View supporting records'}</button>}</div>
+    </dialog>
+  </div>;
 }

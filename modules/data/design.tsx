@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { api, RequestError } from '../../apps/web/src/api.ts';
 import type { ModulePageProps } from '../../apps/web/src/modules.ts';
 import { useProfile, type Profile } from '../../apps/web/src/profiles.ts';
-import { actAs, num as n, Problem, REASONS, useLoad, when } from '../../apps/web/src/ui.tsx';
+import { Metric, actAs, num as n, Problem, REASONS, useLoad, when } from '../../apps/web/src/ui.tsx';
 import type { InitiativeT, Page } from '../../packages/contracts/index.ts';
 import { MATCH_TASK } from '../agents/answers.ts';
 import type { ChoicesT, MatchAdviceT } from '../agents/contract.ts';
@@ -131,17 +131,17 @@ function Landed({ p, d }: { p: Profile; d: Parties }) {
   if (!t) return <Problem error={d.landedError} />;
   const reasons = Object.entries(t.reasons).sort((a, b) => b[1] - a[1]), share = (x: number) => t.rows.inLoadedFiles ? `${Math.round(x / t.rows.inLoadedFiles * 100)}%` : '—';
   return <Card title={`Landed today: ${p.item.many}`} chip={<span className={`status ${t.balanced ? 'approved' : ''}`}>{t.balanced ? 'Every row accounted for' : 'Rows do not add up'}</span>}>
-    <div className="key-numbers"><div><span>Files loaded</span><strong>{t.files.loaded}</strong><small>{t.files.held ? `${t.files.held} held for a changed layout` : newest ? newest.fileName : 'None held'}</small></div><div><span>Rows received</span><strong>{n(t.rows.inLoadedFiles)}</strong><small>Kept as they arrived, with the file's hash</small></div>
-      <div><span>Accepted</span><strong>{n(t.rows.accepted)}</strong><small>{share(t.rows.accepted)} became a record</small></div><div><span>Set aside</span><strong>{n(t.rows.duplicates + t.rows.quarantined)}</strong><small>{t.rows.duplicates} sent twice, {t.rows.quarantined} quarantined{reasons[0] ? `: ${reasons[0][0].replace(/_/g, ' ')}` : ''}</small></div>
-      <div><span>Labelled restricted</span><strong>{n(t.cases.restricted)}</strong><small>Of {n(t.cases.total)}. Their text reaches no model</small></div></div></Card>;
+    <div className="key-numbers"><Metric label="Files loaded" value={<>{t.files.loaded}</>} detail={<>{t.files.held ? `${t.files.held} held for a changed layout` : newest ? newest.fileName : 'None held'}</>} tab="File imports" /><Metric label="Rows received" value={<>{n(t.rows.inLoadedFiles)}</>} detail={<>Kept as they arrived, with the file's hash</>} tab="File imports" />
+      <Metric label="Accepted" value={<>{n(t.rows.accepted)}</>} detail={<>{share(t.rows.accepted)} became a record</>} tab="File imports" /><Metric label="Set aside" value={<>{n(t.rows.duplicates + t.rows.quarantined)}</>} detail={<>{t.rows.duplicates} sent twice, {t.rows.quarantined} quarantined{reasons[0] ? `: ${reasons[0][0].replace(/_/g, ' ')}` : ''}</>} tab="File imports" />
+      <Metric label="Labelled restricted" value={<>{n(t.cases.restricted)}</>} detail={<>Of {n(t.cases.total)}. Their text reaches no model</>} tab="Security" /></div></Card>;
 }
 function Overview({ p, d, can, session }: { p: Profile; d: Parties } & Pick<ModulePageProps, 'can' | 'session'>) {
   const l = d.layers;
   return <><Landed p={p} d={d} /><Problem error={d.error} />
     {l && <><Card title={`Parties from ${l.sources.length} source ${l.sources.length === 1 ? 'system' : 'systems'}`} chip={<span className={`status ${l.balanced ? 'approved' : ''}`}>{l.balanced ? 'Every row accounted for' : 'Rows do not add up'}</span>}>
-      <div className="key-numbers"><div><span>Rows received</span><strong>{n(l.bronze.received)}</strong><small>In {l.bronze.files} {l.bronze.files === 1 ? 'file' : 'files'}, kept as they arrived</small></div><div><span>Cleaned rows</span><strong>{n(l.silver.rows)}</strong><small>{l.bronze.quarantined} unreadable, {l.bronze.duplicates} sent twice</small></div>
-        <div><span>Records after matching</span><strong>{n(l.gold.records)}</strong><small>{n(l.gold.fromSeveral)} made from several rows</small></div><div><span>Merged by a rule</span><strong>{n(l.matching.autoMerged)}</strong><small>{l.matching.acceptedByPerson} more accepted by a person</small></div>
-        <div><span>Waiting for a person</span><strong>{n(l.matching.waiting)}</strong><small>{l.matching.keptApart} kept apart for good</small></div></div></Card>
+      <div className="key-numbers"><Metric label="Rows received" value={<>{n(l.bronze.received)}</>} detail={<>In {l.bronze.files} {l.bronze.files === 1 ? 'file' : 'files'}, kept as they arrived</>} tab="Bronze, silver, gold" /><Metric label="Cleaned rows" value={<>{n(l.silver.rows)}</>} detail={<>{l.bronze.quarantined} unreadable, {l.bronze.duplicates} sent twice</>} tab="Bronze, silver, gold" />
+        <Metric label="Records after matching" value={<>{n(l.gold.records)}</>} detail={<>{n(l.gold.fromSeveral)} made from several rows</>} tab="Bronze, silver, gold" /><Metric label="Merged by a rule" value={<>{n(l.matching.autoMerged)}</>} detail={<>{l.matching.acceptedByPerson} more accepted by a person</>} target="Record matching: one record from many systems" />
+        <Metric label="Waiting for a person" value={<>{n(l.matching.waiting)}</>} detail={<>{l.matching.keptApart} kept apart for good</>} target="Record matching: one record from many systems" /></div></Card>
       <Card title="From source system to one record"><Flow l={l} work={d.work} /></Card></>}
     <Card title="What this is, in one paragraph"><p className="dp-prose">Each system a company already runs sends a file. Every row lands unchanged in <b>bronze</b>, with the file it came in and that file's hash. In <b>silver</b> a row is cleaned, typed and labelled, and a row that cannot be read is set aside with its reason instead of being dropped. <b>Gold</b> is one record for each real party, however many systems hold it, and every record can be followed back to the rows and files it was made from. What the rules cannot settle waits for a second person.</p><p className="dp-prose dp-guard"><b>At {p.company}:</b> {p.sensitive.toLowerCase()}. {p.boundary}</p></Card>
     <Card title="Record matching: one record from many systems" chip={l && l.matching.waiting > 0 ? <span className="status">{l.matching.waiting} waiting</span> : undefined}><Matching d={d} can={can} session={session} /></Card></>;
@@ -203,6 +203,6 @@ const TABS = [['overview', 'Overview'], ['sources', 'Sources'], ['pipeline', 'Br
 export function DataDesignPage(props: ModulePageProps) {
   const p = useProfile(), [tab, setTab] = useState<typeof TABS[number][0]>('overview'), d = useParties();
   return <div className="dp"><div className="page-head"><div><h1>Data Platform</h1></div></div>
-    <div className="dp-tabs" role="group" aria-label="Part of the Data Platform">{TABS.map(([id, name]) => <button key={id} aria-pressed={tab === id} onClick={() => { if (id === 'overview' && tab !== id) d.reloadLanded(); /* A file may have been imported meanwhile. */ setTab(id); }}>{name}</button>)}</div>
+    <div className="module-tabs" role="group" aria-label="Part of the Data Platform">{TABS.map(([id, name]) => <button key={id} aria-pressed={tab === id} onClick={() => { if (id === 'overview' && tab !== id) d.reloadLanded(); /* A file may have been imported meanwhile. */ setTab(id); }}>{name}</button>)}</div>
     {tab === 'overview' ? <Overview p={p} d={d} can={props.can} session={props.session} /> : tab === 'sources' ? <Sources d={d} /> : tab === 'pipeline' ? <Pipeline d={d} /> : tab === 'security' ? <Security /> : <div className="dp-live"><DataPage {...props} /></div>}</div>;
 }

@@ -1,4 +1,4 @@
-.dp-tabs { display:flex; flex-wrap:wrap; gap:.25rem; border-bottom:1px solid var(--line); } .dp-tabs button { border:0; border-bottom:3px solid transparent; border-radius:0; background:none; padding:.6rem .9rem; font-weight:550; color:var(--muted); display:inline-flex; gap:.5rem; align-items:center; } .dp-tabs [aria-pressed=true] { color:#0b5c52; border-bottom-color:var(--brand); }
+
 .dp-flow { width:100%; height:auto; min-width:46rem; } .dp-col { font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; fill:#566275; } .dp-label { font-size:12.5px; font-weight:600; fill:#101a2b; } .dp-label.big { font-size:17px; } .dp-sub { font-size:11px; fill:#566275; }
 .dp-node.source { fill:#e8eef6; stroke:#b7c5d8; } .dp-node.bronze { fill:#f1dcc6; stroke:#b9803f; } .dp-node.silver { fill:#e3e8ee; stroke:#8a97a8; } .dp-node.gold { fill:#fbe9a6; stroke:#b08a2e; } .dp-node.bad { fill:#fbe3e0; stroke:#c26b62; } .dp-node.use { fill:#dff3ee; stroke:#8fd0c3; }
 .dp-band { opacity:.55; } .dp-band.in { fill:#c9d6e6; } .dp-band.mid { fill:#cfd6de; } .dp-band.bad { fill:#f1b9b2; } .dp-band.out { fill:#b9e3d9; }

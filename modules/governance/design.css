@@ -1,4 +1,4 @@
-.gv-tabs { display:flex; flex-wrap:wrap; gap:.25rem; border-bottom:1px solid var(--line); margin-bottom:1rem; } .gv-tabs button { border:0; border-bottom:3px solid transparent; border-radius:0; background:none; padding:.6rem .9rem; font-weight:550; color:var(--muted); } .gv-tabs [aria-pressed=true] { color:#0b5c52; border-bottom-color:var(--brand); }
+
 .gv-live > div > h1 { display:none; } .gv-keys { background:#fff; } .gv-warn { color:#9b1c1c !important; font-weight:650; } .gv-stopped { background:#fdecea; }
 .gv-part { margin:1.75rem 0 .75rem; font-size:.95rem; font-weight:500; color:var(--muted); display:flex; align-items:baseline; gap:.75rem; } .gv-part b { font-size:1.3rem; color:#101a2b; }
 .gv-two { display:grid; grid-template-columns:1.4fr 1fr; gap:1.25rem; margin-bottom:1.25rem; } .gv-two.wide { grid-template-columns:2fr 1fr; } .gv-two > section { margin:0; background:#fff; border:1px solid var(--line); border-radius:14px; padding:1.25rem 1.4rem; } .gv-design > section { margin-bottom:1.25rem; }

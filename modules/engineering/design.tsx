@@ -1,7 +1,7 @@
 // Engineering and DevOps: the newest release with the checks that were run on it, what undoing it would take, and the earlier ones. All read from the platform.
 // A release deploys nothing, so the pipeline ends before its last step. The picture of where it runs draws this one computer. The hosting table is a plan: it names each layer by what it does, not by a vendor's product, with the allowance of its lowest tier.
 import { useState, type ReactNode } from 'react';
-import { Card, Problem, useLoad, when } from '../../apps/web/src/ui.tsx';
+import { Metric, Card, Problem, useLoad, when } from '../../apps/web/src/ui.tsx';
 import type { ContractT, ReleaseDetailT, ReleaseT } from './contract.ts';
 import type { ModulePageProps } from '../../apps/web/src/modules.ts';
 import { EngineeringPage } from './page.tsx';
@@ -33,7 +33,7 @@ function Dashboard() {
     ['Approval', d.status === 'approved' ? `Approved by ${d.decidedBy}` : d.status === 'turned_down' ? `Turned down by ${d.decidedBy}` : `Waiting for someone other than ${d.author}`, d.status === 'approved' ? 'done' : 'now', d.decidedAt ? when(d.decidedAt) : ''],
     ['Deploy', 'Nothing is deployed from here', 'next', '']] : [];
   return <><Problem error={releases.error ?? contracts.error ?? detail.error} />
-    <div className="key-numbers en-keys"><div><span>Releases recorded</span><strong>{list.length}</strong><small>{list.filter(r => r.status === 'approved').length} approved, {list.filter(r => r.status === 'proposed').length} waiting</small></div><div><span>Checks on the newest</span><strong>{d ? `${passed} of ${checks.length}` : '—'}</strong><small>Each run on its commit</small></div><div><span>Changes that break callers</span><strong>{d?.comparison ? d.comparison.breaking : 0}</strong><small>{d?.comparison ? `${d.comparison.routes?.length ?? 0} routes compared` : 'Compared at every release'}</small></div><div><span>Contract running</span><strong>{running?.version ?? '—'}</strong><small className="mono">{running?.hash.slice(0, 12)}</small></div><div><span>Database changes since</span><strong>{d ? d.rollback.appliedSinceProposed.length : '—'}</strong><small>Applied after the newest release</small></div></div>
+    <div className="key-numbers en-keys"><Metric label="Releases recorded" value={<>{list.length}</>} detail={<>{list.filter(r => r.status === 'approved').length} approved, {list.filter(r => r.status === 'proposed').length} waiting</>} target="Recent releases" /><Metric label="Checks on the newest" value={<>{d ? `${passed} of ${checks.length}` : '—'}</>} detail={<>Each run on its commit</>} tab="Release checks" /><Metric label="Changes that break callers" value={<>{d?.comparison ? d.comparison.breaking : 0}</>} detail={<>{d?.comparison ? `${d.comparison.routes?.length ?? 0} routes compared` : 'Compared at every release'}</>} target="If it had to be undone" /><Metric label="Contract running" value={<>{running?.version ?? '—'}</>} detail={<>{running?.hash.slice(0, 12)}</>} tab="Release checks" /><Metric label="Database changes since" value={<>{d ? d.rollback.appliedSinceProposed.length : '—'}</>} detail={<>Applied after the newest release</>} target="If it had to be undone" /></div>
     {d ? <Card title={`Release ${d.commit.slice(0, 7)}: ${d.summary}`} aside={<span className="hint">Opened {when(d.createdAt)} by {d.author}</span>}><ol className="en-pipe">{stages.map(([name, says, state, took]) => <li key={name} className={state}><i aria-hidden="true">{state === 'done' ? '✓' : ''}</i><b>{name}</b><span>{says}</span>{took && <small>{took}</small>}</li>)}</ol></Card> : <Card title="Release"><p className="empty">No release has been proposed.</p></Card>}
     <div className="en-two"><Card title="If it had to be undone">{d ? <ul className="en-envs en-undo">
         <li><div><b>Goes back to</b><span>{d.rollback.target ? `Release ${d.rollback.target.commit.slice(0, 7)}, contract ${d.rollback.target.contractVersion}` : 'Nothing: this is the first approved release'}</span></div></li>
@@ -48,6 +48,6 @@ function Dashboard() {
 export function EngineeringDesignPage(props: ModulePageProps) {
   const [tab, setTab] = useState<'dashboard' | 'checks'>('dashboard');
   return <div className="en-design"><div className="page-head"><div><h1>Engineering and DevOps</h1></div></div>
-    <div className="en-tabs" role="group" aria-label="Part of Engineering and DevOps"><button aria-pressed={tab === 'dashboard'} onClick={() => setTab('dashboard')}>Dashboard</button><button aria-pressed={tab === 'checks'} onClick={() => setTab('checks')}>Release checks</button></div>
+    <div className="module-tabs" role="group" aria-label="Part of Engineering and DevOps"><button aria-pressed={tab === 'dashboard'} onClick={() => setTab('dashboard')}>Dashboard</button><button aria-pressed={tab === 'checks'} onClick={() => setTab('checks')}>Release checks</button></div>
     {tab === 'dashboard' ? <Dashboard /> : <div className="en-live"><EngineeringPage {...props} /></div>}</div>;
 }

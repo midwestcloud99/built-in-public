@@ -151,7 +151,7 @@ try {
   const press = async (page: Page, origin: string, path: string, said = '') => {
     let n = 0; const open = async () => { await page.goto(origin + path, { waitUntil: 'load' }); await page.locator('main h1, main h2').first().waitFor({ timeout: 20_000 }).catch(() => {}); await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {}); };
     for (let i = 0; i < 60; i++) {
-      const all = page.locator('main button:visible:enabled'); if (i >= await all.count()) break;
+      const all = page.locator('main button:visible:enabled:not(.metric-tile):not(.metric-close):not(.metric-explore)'); if (i >= await all.count()) break;
       await all.nth(i).click({ timeout: 1500 }).catch(() => {}); await page.waitForTimeout(said ? 600 : 300);
       const told = !!said && await page.locator('.problem', { hasText: said }).count() > 0; if (told) n++;
       if (told || new URL(page.url()).pathname.replace(/\/+$/, '') !== path || !await page.locator('main > *').count()) await open();
@@ -234,6 +234,23 @@ try {
       if (await expand.getAttribute('aria-expanded') !== 'false') wrong.push(`${where}: compact module navigation has incorrect accessibility state`);
       await expand.click();
       if (await page.locator('.layout.nav-collapsed').count() !== 0) wrong.push(`${where}: module navigation did not expand`);
+    }
+    // Read-only drill-downs are tested independently so a modal cannot block the other button checks.
+    const tiles = page.locator('main .metric-tile');
+    for (let i = 0, count = await tiles.count(); i < count; i++) {
+      const tile = tiles.nth(i);
+      if (await tile.locator('small').count()) wrong.push(`${where}: KPI has inline explanatory text`);
+      await tile.click();
+      const dialog = page.locator('.metric-dialog[open]');
+      if (await dialog.count() !== 1 || !await dialog.locator('.metric-detail').count()) wrong.push(`${where}: metric detail did not open`);
+      await dialog.getByRole('button', { name: 'Close metric details' }).click();
+      if (await page.locator('.metric-dialog[open]').count()) wrong.push(`${where}: metric detail did not close`);
+    }
+    if (path === '/platform/modules/data') {
+      await tiles.first().click();
+      await page.getByRole('button', { name: 'View file imports' }).click();
+      if (await page.getByRole('button', { name: 'File imports', exact: true }).getAttribute('aria-pressed') !== 'true') wrong.push(`${where}: file imports drill-down did not navigate`);
+      await page.getByRole('button', { name: 'Overview', exact: true }).click();
     }
     await unfold(page); if (await page.locator('.problem').count()) wrong.push(`${where}: shows a problem: ${(await page.locator('.problem').first().innerText()).slice(0, 200)}`); if (!await page.locator('main h1, main h2').count()) wrong.push(`${where}: shows no page`);
     refusals += await press(page, copy, path, 'This public copy is read-only');
