@@ -226,6 +226,15 @@ try {
     const where = `${m.name}, ${path}`, tab = await page.title();
     if (tab !== titleOf(path, true)) wrong.push(`${where}: the tab is called "${tab}" and the file of the page says "${titleOf(path, true)}"`);
     if (!isModule(path)) return;
+    if (path === '/platform/modules/executive') {
+      const collapse = page.getByRole('button', { name: 'Collapse module navigation' });
+      await collapse.click();
+      if (await page.locator('.layout.nav-collapsed').count() !== 1 || await page.locator('#module-links a').count() !== MODULES.length) wrong.push(`${where}: compact module navigation did not retain its links`);
+      const expand = page.getByRole('button', { name: 'Expand module navigation' });
+      if (await expand.getAttribute('aria-expanded') !== 'false') wrong.push(`${where}: compact module navigation has incorrect accessibility state`);
+      await expand.click();
+      if (await page.locator('.layout.nav-collapsed').count() !== 0) wrong.push(`${where}: module navigation did not expand`);
+    }
     await unfold(page); if (await page.locator('.problem').count()) wrong.push(`${where}: shows a problem: ${(await page.locator('.problem').first().innerText()).slice(0, 200)}`); if (!await page.locator('main h1, main h2').count()) wrong.push(`${where}: shows no page`);
     refusals += await press(page, copy, path, 'This public copy is read-only');
   }, page => {

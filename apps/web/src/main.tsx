@@ -146,6 +146,8 @@ function Decisions() {
 function App() {
   const [path, setPath] = useState(location.pathname), [session, setSession] = useState<SessionT | null>(), [error, setError] = useState<RequestError>();
   const main = useRef<HTMLElement>(null);
+  const [navCollapsed, setNavCollapsed] = useState(() => { try { return localStorage.getItem('platform.navCollapsed') === '1'; } catch { return false; } });
+  const toggleNav = () => { const next = !navCollapsed; setNavCollapsed(next); try { localStorage.setItem('platform.navCollapsed', next ? '1' : '0'); } catch { /* Browsing without storage. */ } };
   // A page chosen from the menu opens at its top, and stays there while it is entered as its person and its content arrives.
   const toTop = useRef(false);
   onNavigate(to => { toTop.current = true; history.pushState(null, '', to); setPath(location.pathname); main.current?.focus({ preventScroll: true }); });
@@ -188,7 +190,9 @@ function App() {
   return <><a className="skip" href="#main">Skip to content</a>
     <header><div><strong className="tenant">{session.tenantName}</strong></div><div><ProfilePicker /><ThemeToggle />{people ? null : <><span>{session.name}, {session.role}</span>
       <button onClick={() => api('POST', '/session/revoke').then(() => { setSession(null); history.pushState(null, '', '/platform'); setPath('/platform'); }, setError)}>Sign out</button></>}</div></header>
-    <div className="layout"><nav aria-label="Platform"><h2>Modules</h2>{MODULES.map(([slug, name], i) => <Link key={slug} to={`/platform/modules/${slug}`} current={module?.[0] === slug}>{ICONS[slug]}<span className="nav-n">{i + 1}</span>{name}</Link>)}<p className="demo-note">Synthetic data{SNAPSHOT && ' · Read-only demo'}</p></nav>
+    <div className={`layout${navCollapsed ? ' nav-collapsed' : ''}`}><nav aria-label="Platform" className="module-nav">
+      <div className="nav-head"><h2>Modules</h2><button className="nav-toggle" aria-label={navCollapsed ? 'Expand module navigation' : 'Collapse module navigation'} title={navCollapsed ? 'Expand navigation' : 'Collapse navigation'} aria-expanded={!navCollapsed} aria-controls="module-links" onClick={toggleNav}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={navCollapsed ? 'm9 18 6-6-6-6' : 'm15 18-6-6 6-6'} /></svg></button></div>
+      <div className="module-links" id="module-links">{MODULES.map(([slug, name], i) => <Link key={slug} to={`/platform/modules/${slug}`} title={name} current={module?.[0] === slug}>{ICONS[slug]}<span className="nav-n" aria-hidden="true">{i + 1}</span><span className="nav-label">{name}</span></Link>)}</div><p className="demo-note">Synthetic data{SNAPSHOT && ' · Read-only demo'}</p></nav>
       <TopPill /><main id="main" key={session.userId} ref={main} tabIndex={-1}>{session.platformStopped && <p className="stopped" role="status"><strong>The platform is stopped.</strong> You can read records, but new work is refused until an admin or reviewer resumes it.</p>}
         {home ? <Overview can={can} /> : run ? <RunPage key={run} id={run} /> : path === '/platform/decisions' ? <Decisions />
         : entering ? null : module && ModulePage ? <><StoryStrip slug={module[0]} /><ModulePage can={can} session={session} refresh={refresh} /><InfraSection slug={module[0]} /></> 

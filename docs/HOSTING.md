@@ -206,3 +206,7 @@ Wrangler is not a dependency of this project. `npm run deploy` fetches it with `
 - It reads files when it loads: the built portal, a pinned contract, and saved evaluation results. Those would have to be bundled.
 - Stopping in order, so that work in progress is saved, depends on signals to a process.
 - The migrations and the seed read files and hold one connection for a whole session. They stay a command that is run from a computer, as now.
+
+## Automated demo build
+
+The demo Worker is separate from the résumé site Worker. Configure its Git integration for `built-in-public`, branch `main`, repository root, build command `npm run build:snapshot`, deploy command `npm run deploy`. The build starts an isolated synthetic platform, records and validates all four profiles, and produces only the static `snapshot/` directory; no live database, credentials or API are deployed. The canonical demo URL is `https://demo.bryan-wheeler.net`. Do not connect this build to the résumé Worker.

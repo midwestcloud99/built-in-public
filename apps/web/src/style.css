@@ -105,3 +105,18 @@ header button.theme-toggle { display:grid; place-items:center; width:2.2rem; hei
 html { scrollbar-gutter:stable; } body { overflow-anchor:none; }
 nav a, nav a[aria-current] { font-weight:500; } nav a { min-height:2.6rem; }
 @media (min-width:761px) { nav { position:sticky; top:3.2rem; align-self:start; height:calc(100vh - 3.2rem); overflow-y:auto; box-sizing:border-box; } .layout { align-items:start; } }
+/* Compact module rail. Keep names available to assistive technology and as hover titles. */
+.module-nav .nav-head { display:flex; align-items:center; justify-content:space-between; min-height:2.5rem; margin:.65rem .35rem .45rem; gap:.4rem; }
+.module-nav .nav-head h2 { margin:0 .4rem; }
+.module-nav .nav-toggle { display:grid; place-items:center; width:2.35rem; height:2.35rem; padding:0; border-color:var(--line); color:var(--ink); background:var(--panel); }
+.module-nav .nav-toggle:hover { border-color:var(--brand); color:var(--brand); }
+.module-nav .nav-toggle:focus-visible,.module-links a:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+.module-links { display:flex; flex-direction:column; gap:.2rem; }
+.layout.nav-collapsed { grid-template-columns:4.5rem minmax(0,1fr); }
+.nav-collapsed .module-nav { padding:1.25rem .55rem; }
+.nav-collapsed .module-nav .nav-head { justify-content:center; margin:.65rem 0 .45rem; }
+.nav-collapsed .module-nav :is(.nav-label,.nav-head h2,.demo-note) { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+.nav-collapsed .module-nav .nav-n { display:none; }
+.nav-collapsed .module-links a { justify-content:center; min-height:2.9rem; gap:0; padding:.55rem; }
+.nav-collapsed .module-links a svg { width:1.35rem; height:1.35rem; }
+@media (max-width:760px) { .nav-collapsed .module-nav { padding:.5rem .75rem; flex-direction:row; align-items:center; gap:.5rem; } .nav-collapsed .module-nav .nav-head { margin:0; flex:none; } .nav-collapsed .module-links { flex:1; flex-direction:row; flex-wrap:wrap; } .nav-collapsed .module-links a { min-width:2.5rem; min-height:2.5rem; } }

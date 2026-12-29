@@ -48,9 +48,9 @@ let go = (_path: string) => {};
 export const navigate = (path: string) => go(path);
 /** The portal shell sets how navigation works, once. */
 export const onNavigate = (how: typeof go) => { go = how; };
-export function Link({ to, children, current }: { to: string; children: ReactNode; current?: boolean }) {
+export function Link({ to, children, current, title }: { to: string; children: ReactNode; current?: boolean; title?: string }) {
   const click = (e: MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); navigate(to); };
-  return <a href={to} onClick={click} aria-current={current ? 'page' : undefined}>{children}</a>;
+  return <a href={to} title={title} onClick={click} aria-current={current ? 'page' : undefined}>{children}</a>;
 }
 /** One part of a module's dashboard: a heading, what stands beside it, and what it holds. */
 export const Card = ({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) => <section><div className="card-head"><h2>{title}</h2>{aside}</div>{children}</section>;
